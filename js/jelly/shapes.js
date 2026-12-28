@@ -133,8 +133,8 @@ export const SHAPES = {
   },
   // Huruf-huruf tulisan "jeli". Titik di atas j dan i adalah matanya.
   letterJ: {
-    nodes: rows(".12 .14, .12 -.85, .08 -1.06, -.03 -1.2, -.24 -1.27"),
-    tubes: chain(0, 5, 0.27),
+    nodes: [[0.12, 0.14], [0.12, -0.4], ...arc(-0.28, -0.86, 0.4, 0, -95, 8)],
+    tubes: chain(0, 10, 0.27),
     eyes: rows(".12 .86 .42 0"),
     blend: 0.004,
   },
@@ -142,7 +142,7 @@ export const SHAPES = {
     nodes: arc(0, -0.38, 0.56, 0, 315, 15),
     tubes: [...chain(0, 15, 0.24), [0, 8, 0.18]],
     eyes: [],
-    blend: 0.012,
+    blend: 0.002,
   },
   letterL: {
     nodes: rows("0 1, 0 .1, 0 -.73"),

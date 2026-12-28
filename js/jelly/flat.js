@@ -16,6 +16,17 @@ function trace(pen, [ax, ay, ra, bx, by, rb]) {
   pen.closePath();
 }
 
+/** Kilau di ujung atas tabung, paling banyak empat dan tidak berdempetan. */
+function shines(parts) {
+  const spots = [];
+  for (const [ax, ay, ra, bx, by, rb] of parts) {
+    const spot = ay < by ? [ax, ay, ra] : [bx, by, rb];
+    const crowded = spots.some(([x, y]) => Math.hypot(spot[0] - x, spot[1] - y) < spot[2] * 3);
+    if (!crowded && spots.length < 4) spots.push(spot);
+  }
+  return spots;
+}
+
 export function makeFlatPainter() {
   const canvas = document.createElement("canvas");
   const pen = canvas.getContext("2d");
@@ -45,9 +56,9 @@ export function makeFlatPainter() {
         pen.fill();
       }
       pen.fillStyle = "rgb(255 255 255 / .55)";
-      for (const [ax, ay, ra] of parts.slice(0, 4)) {
+      for (const [x, y, r] of shines(parts)) {
         pen.beginPath();
-        pen.ellipse(ax - ra * 0.3, ay - ra * 0.4, ra * 0.26, ra * 0.14, -0.6, 0, Math.PI * 2);
+        pen.ellipse(x - r * 0.3, y - r * 0.4, r * 0.26, r * 0.14, -0.6, 0, Math.PI * 2);
         pen.fill();
       }
       const look = [0, 3].map(

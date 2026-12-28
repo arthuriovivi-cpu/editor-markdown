@@ -226,6 +226,10 @@ const drops = {
       () => {
         source.apply(edit);
         quest("drop");
+        // Di sisi ini tidak ada tombol urungkan, jadi pesannya yang membawanya.
+        if (isNarrow() && divider.view === "hasil") {
+          toast("Bagian itu sudah diubah.", { action: "Urungkan", run: () => source.undo() });
+        }
       },
       calm() ? 0 : 120,
     );
@@ -281,12 +285,12 @@ const fitLogo = () => logo.fit(isNarrow() ? 17.5 : 27);
 fitLogo();
 onLayoutChange(fitLogo);
 
-// Mata mengikuti tetikus, kecuali kamu sedang mengetik.
-addEventListener("pointermove", (event) => {
-  if (event.pointerType === "mouse" && Date.now() - typedAt > 1400) {
-    stage.lookAt(event.clientX, event.clientY);
-  }
-});
+// Mata mengikuti tetikus atau sentuhan, kecuali kamu sedang mengetik.
+function watch(event) {
+  if (Date.now() - typedAt > 1400) stage.lookAt(event.clientX, event.clientY);
+}
+addEventListener("pointermove", watch);
+addEventListener("pointerdown", watch);
 
 $("#urungkan").addEventListener("click", () => source.undo());
 $("#ulangi").addEventListener("click", () => source.redo());

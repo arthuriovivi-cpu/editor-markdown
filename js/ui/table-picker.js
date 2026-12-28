@@ -47,6 +47,7 @@ export function makeTablePicker(chosen) {
   const point = (cell) => {
     [row, col] = [Number(cell.dataset.row), Number(cell.dataset.col)];
     paint();
+    cell.focus({ preventScroll: true });
   };
 
   const under = (event) =>

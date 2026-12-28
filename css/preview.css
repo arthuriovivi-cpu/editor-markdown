@@ -105,7 +105,7 @@
   place-items: center;
   width: 34px;
   height: 34px;
-  margin-top: var(--grip, 0);
+  margin-top: var(--grip, -3px);
   padding: 0;
   border: 0;
   border-radius: 12px;
@@ -125,12 +125,34 @@
   fill: currentColor;
 }
 
-.block[data-type="heading"] {
-  --grip: 0.62em;
+/* Titik-titiknya sejajar dengan baris pertama bagiannya. */
+.block:has(> .content > h1) {
+  --grip: 6px;
 }
 
-.block:first-child {
-  --grip: 0;
+.block:has(> .content > h2) {
+  --grip: -1px;
+}
+
+.block:has(> .content > h3) {
+  --grip: -4px;
+}
+
+.block:has(> .content > h4) {
+  --grip: -6px;
+}
+
+.block[data-type="quote"],
+.block[data-type="code"] {
+  --grip: 16px;
+}
+
+.block[data-type="table"] {
+  --grip: 8px;
+}
+
+.block[data-type="rule"] {
+  --grip: -14px;
 }
 
 .block:hover > .grip,
@@ -302,8 +324,13 @@
 
   .grip {
     height: 40px;
-    margin-top: calc(var(--grip, 0px) - 3px);
+    margin-top: calc(var(--grip, -3px) - 3px);
     opacity: 0.55;
+  }
+
+  /* Sejajar dengan tombol di pojok kodenya. */
+  .block[data-type="code"] {
+    --grip: 8px;
   }
 
   .code-tools {
@@ -326,6 +353,10 @@
   .grip {
     left: -33px;
     width: 30px;
+  }
+
+  .block:has(> .content > h1) {
+    --grip: 3px;
   }
 
   #penunjuk {
