@@ -3,6 +3,7 @@
 
 const MAX_TUBES = 16;
 const MAX_EYES = 3;
+const DISTANCE = 9; // jarak mata ke jeli
 
 const VERTEX = `#version 300 es
 in vec2 corner;
@@ -15,6 +16,7 @@ void main() {
 
 const FRAGMENT = `#version 300 es
 precision highp float;
+precision highp int;
 in vec2 at;
 out vec4 ink;
 
@@ -30,9 +32,9 @@ uniform vec3 colour;
 uniform vec3 deep;
 uniform vec3 glow;
 uniform float pixel;
+uniform float depth; // paling jauh ke depan atau ke belakang yang dicapai badannya
 
-const float DISTANCE = 9.0; // jarak mata ke jeli
-const float DEPTH = 0.9; // jeli tidak pernah lebih tebal dari ini
+const float DISTANCE = ${DISTANCE.toFixed(1)};
 
 float softMin(float a, float b, float k) {
   float h = max(k - abs(a - b), 0.0) / k;
@@ -49,10 +51,31 @@ float tube(vec3 p, vec4 a, vec4 b) {
   return length(from - along * t) - mix(a.w, b.w, t) - swell;
 }
 
-float body(vec3 p) {
-  float d = tube(p, tubes[0], tubes[1]);
-  for (int i = 1; i < tubeCount; i++) d = softMin(d, tube(p, tubes[i * 2], tubes[i * 2 + 1]), blend);
+// Tabung yang jauh dari sebuah piksel tidak ikut dihitung. Yang ikut ditandai satu bit per tabung:
+// 'front' untuk sinar yang datang, 'around' untuk yang sudah berbelok di dalam badannya.
+uint front = 0u;
+uint around = 0u;
+
+float body(vec3 p, uint which) {
+  float d = 9.0;
+  for (int i = 0; i < tubeCount; i++) {
+    if ((which >> i & 1u) == 0u) continue;
+    d = softMin(d, tube(p, tubes[i * 2], tubes[i * 2 + 1]), blend);
+  }
   return d;
+}
+
+void choose(mat3 back) {
+  for (int i = 0; i < tubeCount; i++) {
+    vec4 a = tubes[i * 2];
+    vec4 b = tubes[i * 2 + 1];
+    vec2 from = at - (back * a.xyz).xy;
+    vec2 along = (back * (b.xyz - a.xyz)).xy;
+    float t = clamp(dot(from, along) / max(dot(along, along), 1e-5), 0.0, 1.0);
+    float gap = length(from - along * t) - max(a.w, b.w);
+    if (gap < blend + 0.16) front |= 1u << i;
+    if (gap < blend + 0.55) around |= 1u << i;
+  }
 }
 
 float eyeball(vec3 p) {
@@ -61,11 +84,11 @@ float eyeball(vec3 p) {
   return d;
 }
 
-vec3 normalOf(vec3 p) {
+vec3 normalOf(vec3 p, uint which) {
   vec2 e = vec2(0.012, -0.012);
   return normalize(
-    e.xyy * body(p + e.xyy) + e.yyx * body(p + e.yyx) +
-    e.yxy * body(p + e.yxy) + e.xxx * body(p + e.xxx));
+    e.xyy * body(p + e.xyy, which) + e.yyx * body(p + e.yyx, which) +
+    e.yxy * body(p + e.yxy, which) + e.xxx * body(p + e.xxx, which));
 }
 
 // Studio kecil: langit-langit terang, jendela besar di kiri atas, lampu panjang redup di kanan.
@@ -78,15 +101,15 @@ vec3 studio(vec3 dir) {
 }
 
 vec4 jelly(vec3 p, vec3 view, mat3 back) {
-  vec3 n = normalOf(p);
+  vec3 n = normalOf(p, front);
   vec3 world = back * n;
   float facing = clamp(dot(n, -view), 0.0, 1.0);
 
   // Sinar masuk, dibelokkan, lalu keluar lagi di sisi belakang.
   vec3 inside = refract(view, n, 0.74);
   float path = 0.04;
-  for (int i = 0; i < 10; i++) path += max(-body(p + inside * path), 0.008);
-  vec3 far = -normalOf(p + inside * path);
+  for (int i = 0; i < 6; i++) path += max(-body(p + inside * path, around) * 1.3, 0.01);
+  vec3 far = -normalOf(p + inside * path, around);
   vec3 leaving = refract(inside, far, 1.35);
   if (dot(leaving, leaving) < 0.5) leaving = reflect(inside, far);
   vec3 through = mix(colour, deep, clamp(path * 0.9, 0.0, 1.0));
@@ -96,7 +119,7 @@ vec4 jelly(vec3 p, vec3 view, mat3 back) {
   float gathered = clamp(0.52 - world.y * 0.62 + world.x * 0.16 + (facing - 0.6) * 0.1, 0.0, 1.0);
   vec3 cloudy = mix(deep, colour, smoothstep(0.0, 0.55, gathered));
   cloudy = mix(cloudy, glow, smoothstep(0.55, 1.0, gathered) * 0.85);
-  float crease = clamp(body(p + n * 0.16) / 0.16, 0.0, 1.0);
+  float crease = clamp(body(p + n * 0.16, around) / 0.16, 0.0, 1.0);
   cloudy = mix(cloudy * deep / max(max(deep.r, deep.g), deep.b), cloudy, mix(0.55, 1.0, crease));
 
   vec3 result = mix(cloudy, clear, 0.26);
@@ -120,7 +143,7 @@ vec3 eye(vec3 p, vec4 ball, vec3 view, mat3 back) {
   vec3 white = mix(vec3(0.66, 0.7, 0.86), vec3(1.0), smoothstep(-0.9, 0.35, world.y));
   // Putih matanya memantulkan warna badan di sekelilingnya.
   white = mix(white, colour * 0.75 + 0.08, 0.75 * smoothstep(0.55, 1.0, edge));
-  white = mix(white * (colour * 0.55 + 0.3), white, smoothstep(0.0, 0.14, body(p + n * 0.03)));
+  white = mix(white * (colour * 0.55 + 0.3), white, smoothstep(0.0, 0.14, body(p + n * 0.03, around)));
   float pupil = smoothstep(0.715, 0.75, dot(n, gaze));
   vec3 result = mix(white, vec3(0.012, 0.006, 0.05), pupil);
   vec3 look = back * gaze;
@@ -142,16 +165,17 @@ void main() {
   vec3 middle = turn * vec3(at, 0.0);
   vec3 view = normalize(middle - origin);
   mat3 back = transpose(turn);
-  // Sebagian besar kanvas kosong: sinar yang lewat jauh dari badannya tidak perlu dihitung.
-  if (min(body(middle), eyeball(middle)) > DEPTH) { ink = vec4(0.0); return; }
+  choose(back);
+  // Sinar yang lewat jauh dari badannya tidak perlu diikuti.
+  if (min(body(middle, front), eyeball(middle)) > depth) { ink = vec4(0.0); return; }
 
-  float t = DISTANCE - DEPTH;
+  float t = DISTANCE - depth;
   float nearest = 1.0;
   bool isEye = false;
   vec3 p;
   for (int i = 0; i < 48; i++) {
     vec3 here = origin + view * t;
-    float skin = body(here);
+    float skin = body(here, front);
     float ball = eyeball(here);
     float d = min(skin, ball);
     if (d < nearest) {
@@ -161,7 +185,7 @@ void main() {
     }
     if (d < 0.003) break;
     t += d * 0.9;
-    if (t > DISTANCE + DEPTH) break;
+    if (t > DISTANCE + depth) break;
   }
   // Sinar yang nyaris menyentuh ikut mewarnai tepinya, jadi pinggirnya halus.
   float cover = 1.0 - smoothstep(0.003, 0.003 + pixel * 1.3, nearest);
@@ -181,9 +205,6 @@ void main() {
   }
   ink = vec4(pow(clamp(shade, 0.0, 1.0), vec3(1.0 / 2.2)) * cover, cover);
 }`;
-
-const UNIFORMS =
-  "reach tubes tubeCount blend eyes eyeCount gaze lids turn colour deep glow pixel".split(" ");
 
 function link(gl) {
   const program = gl.createProgram();
@@ -217,6 +238,26 @@ async function linked(gl, program) {
   return gl.getProgramParameter(program, gl.LINK_STATUS);
 }
 
+/** Kotak di layar dan kedalaman yang ditempati badan dan matanya, dalam satuan bentuk. */
+function extent({ tubes, eyes, turn }) {
+  const box = { left: 0, right: 0, bottom: 0, top: 0, depth: 0 };
+  for (const balls of [tubes, eyes]) {
+    for (let i = 0; i < balls.length; i += 4) {
+      const [x, y, z] = [0, 3, 6].map(
+        (at) => turn[at] * balls[i] + turn[at + 1] * balls[i + 1] + turn[at + 2] * balls[i + 2],
+      );
+      const r = balls[i + 3] + 0.08; // ruang untuk gembungnya tabung dan sambungan yang melumer
+      const zoom = DISTANCE / (DISTANCE - z - r);
+      box.left = Math.min(box.left, (x - r) * zoom);
+      box.right = Math.max(box.right, (x + r) * zoom);
+      box.bottom = Math.min(box.bottom, (y - r) * zoom);
+      box.top = Math.max(box.top, (y + r) * zoom);
+      box.depth = Math.max(box.depth, Math.abs(z) + r);
+    }
+  }
+  return box;
+}
+
 /** Siapkan kuas. Hasilnya null kalau perangkatnya tidak mendukung WebGL 2. */
 export async function makePainter() {
   const canvas = document.createElement("canvas");
@@ -230,9 +271,11 @@ export async function makePainter() {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(gl.getAttribLocation(program, "corner"));
   gl.vertexAttribPointer(gl.getAttribLocation(program, "corner"), 2, gl.FLOAT, false, 0, 0);
-  const at = Object.fromEntries(
-    UNIFORMS.map((name) => [name, gl.getUniformLocation(program, name)]),
-  );
+  const at = {};
+  for (let i = 0; i < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i++) {
+    const { name } = gl.getActiveUniform(program, i);
+    at[name.replace("[0]", "")] = gl.getUniformLocation(program, name);
+  }
 
   return {
     canvas,
@@ -243,8 +286,23 @@ export async function makePainter() {
     paint(look, width, height, scale) {
       if (canvas.width < width) canvas.width = width;
       if (canvas.height < height) canvas.height = height;
+      gl.disable(gl.SCISSOR_TEST);
       gl.viewport(0, canvas.height - height, width, height);
       gl.clear(gl.COLOR_BUFFER_BIT);
+      // Hanya kotak yang benar-benar terisi badannya yang dilukis.
+      const { left, right, bottom, top, depth } = extent(look);
+      const [x, y] = [
+        Math.floor(width / 2 + left * scale),
+        Math.floor(height / 2 + bottom * scale),
+      ];
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(
+        x,
+        canvas.height - height + y,
+        Math.ceil(width / 2 + right * scale) - x,
+        Math.ceil(height / 2 + top * scale) - y,
+      );
+      gl.uniform1f(at.depth, depth);
       gl.uniform2f(at.reach, width / 2 / scale, height / 2 / scale);
       gl.uniform1f(at.pixel, 1 / scale);
       gl.uniform4fv(at.tubes, look.tubes);

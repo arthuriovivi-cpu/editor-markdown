@@ -31,6 +31,7 @@ Gambarnya dibuat di kartu grafis dengan _raymarching_: tiap piksel menembakkan s
 Supaya tetap ringan:
 
 - Layar hanya digambar ulang selama ada yang bergerak. Setelah 40 detik diam, semua jeli tertidur.
+- Tiap jeli hanya dilukis di kotak yang ditempatinya, dan tiap piksel hanya menghitung tabung yang ada di dekatnya.
 - Kalau perangkatnya kewalahan, ketajamannya diturunkan. Kalau masih berat, atau WebGL 2 tidak ada, jelinya digambar datar di kanvas biasa ([`flat.js`](js/jelly/flat.js)).
 - Kalau perangkat meminta gerakan dikurangi, jelinya diam di tempat.
 
