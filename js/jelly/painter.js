@@ -84,11 +84,15 @@ float eyeball(vec3 p) {
   return d;
 }
 
+// Empat titik di sekeliling p. Perulangan yang awalnya bukan angka tetap mencegah driver HP
+// menyalin body() empat kali, jadi shader-nya lebih cepat disusun.
 vec3 normalOf(vec3 p, uint which) {
-  vec2 e = vec2(0.012, -0.012);
-  return normalize(
-    e.xyy * body(p + e.xyy, which) + e.yyx * body(p + e.yyx, which) +
-    e.yxy * body(p + e.yxy, which) + e.xxx * body(p + e.xxx, which));
+  vec3 n = vec3(0.0);
+  for (int i = min(tubeCount, 0); i < 4; i++) {
+    vec3 e = vec3((i + 3) >> 1 & 1, i >> 1 & 1, i & 1) * 2.0 - 1.0;
+    n += e * body(p + e * 0.012, which);
+  }
+  return normalize(n);
 }
 
 // Studio kecil: langit-langit terang, jendela besar di kiri atas, lampu panjang redup di kanan.
