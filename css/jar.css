@@ -1,0 +1,207 @@
+/* Toples: deretan jeli di tepi atas lembar. Di HP, toplesnya ada di bawah, dekat jempol. */
+
+#toples {
+  grid-area: jar;
+  position: relative;
+  z-index: 4;
+  height: var(--seat);
+  margin: 0 calc(var(--gutter) + 26px);
+  pointer-events: none;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.jelly {
+  --near: 1;
+  position: relative;
+  flex: 0 0 var(--seat);
+  height: calc(var(--seat) + 44px);
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: none;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.jelly canvas {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: var(--seat);
+  pointer-events: none;
+}
+
+.jelly.away canvas {
+  visibility: hidden;
+}
+
+/* Cahaya yang menembus jeli dan jatuh ke kertas. */
+.jelly::before {
+  content: "";
+  position: absolute;
+  inset: var(--seat) -8px 0;
+  background: radial-gradient(50% 100% at 50% 0, var(--flavour), transparent);
+  opacity: calc(0.34 * var(--near));
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.jelly.away::before {
+  opacity: 0;
+}
+
+.jelly .label {
+  position: absolute;
+  inset: calc(var(--seat) + 11px) -8px auto;
+  font-size: clamp(13px, var(--seat) * 0.17, 14px);
+  font-weight: 650;
+  line-height: 24px;
+  text-align: center;
+  color: var(--soft);
+  transition: color 0.2s;
+}
+
+.jelly:hover .label {
+  color: var(--ink);
+}
+
+.jelly[aria-pressed="true"] .label {
+  color: var(--flavour-ink);
+  font-weight: 800;
+}
+
+/* Balon petunjuk: apa yang diketik kalau tidak memakai jeli. */
+.hint {
+  position: fixed;
+  z-index: 20;
+  left: 0;
+  top: 0;
+  max-width: 260px;
+  padding: 11px 16px 12px;
+  border-radius: 18px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.45;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  scale: 0.8;
+  transform-origin: var(--beak, 50%) 0;
+  transition:
+    visibility 0.14s,
+    opacity 0.14s,
+    scale 0.14s var(--smooth);
+}
+
+.hint.shown {
+  visibility: visible;
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 0.14s,
+    scale 0.55s var(--springy);
+}
+
+.hint::before {
+  content: "";
+  position: absolute;
+  left: var(--beak, 50%);
+  top: -7px;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border-radius: 5px;
+  background: inherit;
+  rotate: 45deg;
+}
+
+.hint b {
+  font-weight: 750;
+}
+
+.hint code,
+.hint kbd {
+  padding: 1px 6px 2px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.16);
+  font: 500 13px var(--mono);
+}
+
+/* Jeli yang sedang dibawa jari atau tetikus. */
+.flying {
+  position: fixed;
+  z-index: 30;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  will-change: translate;
+}
+
+.splash {
+  position: fixed;
+  z-index: 29;
+  width: 120px;
+  height: 120px;
+  margin: -60px;
+  border-radius: 50%;
+  background: var(--flavour);
+  pointer-events: none;
+}
+
+#hujan {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (max-width: 819px) {
+  #toples {
+    height: auto;
+    margin: 0;
+  }
+
+  /* Rak putih tempat jeli berdiri. */
+  #toples::before {
+    content: "";
+    position: absolute;
+    inset: var(--seat) 0 0;
+    background: var(--paper);
+    border-radius: 20px 20px 0 0;
+  }
+
+  .row {
+    justify-content: flex-start;
+    /* Ruang di atas jeli supaya lompatannya tidak terpotong. */
+    margin-top: -40px;
+    padding: 40px 10px max(4px, env(safe-area-inset-bottom));
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+
+  .row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .jelly {
+    flex-basis: calc(var(--seat) + 8px);
+    height: calc(var(--seat) + 34px);
+    touch-action: pan-x;
+  }
+
+  .jelly .label {
+    top: calc(var(--seat) + 6px);
+    font-size: 13px;
+  }
+}

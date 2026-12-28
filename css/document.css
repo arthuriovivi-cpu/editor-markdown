@@ -1,0 +1,395 @@
+/* Gaya dokumen jadi. Berkas ini dipakai di kolom hasil dan ikut disalin ke HTML yang diunduh. */
+
+.document {
+  --accent: oklch(0.66 0.25 8);
+  --accent-ink: oklch(0.5 0.22 5);
+  --accent-tint: oklch(0.95 0.035 8);
+  --page: #fff;
+  --text: #1d1147;
+  --muted: #675f8c;
+  --hair: #e6e1f5;
+  --code-page: #1d1147;
+  --code-text: #f0ecff;
+  --code-tint: #f1edfb;
+  --on-accent: #fff;
+  color: var(--text);
+  background: var(--page);
+  font:
+    430 17.5px/1.68 "Google Sans Flex",
+    "Nunito",
+    system-ui,
+    sans-serif;
+  overflow-wrap: break-word;
+}
+
+.document,
+.document *,
+.document *::before,
+.document *::after {
+  box-sizing: border-box;
+}
+
+.document > :first-child {
+  margin-top: 0;
+}
+
+.document h1,
+.document h2,
+.document h3,
+.document h4,
+.document h5,
+.document h6 {
+  margin: 1.5em 0 0.5em;
+  font-weight: 820;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.document h1 {
+  margin-bottom: 0.45em;
+  font-size: 2.6em;
+  line-height: 1.05;
+  letter-spacing: -0.032em;
+}
+.document h2 {
+  font-size: 1.62em;
+}
+.document h3 {
+  font-size: 1.27em;
+}
+.document h4 {
+  font-size: 1.08em;
+  letter-spacing: -0.01em;
+}
+.document h5,
+.document h6 {
+  font-size: 1em;
+  letter-spacing: 0;
+}
+.document h6 {
+  color: var(--muted);
+}
+
+.document p,
+.document ul,
+.document ol,
+.document blockquote,
+.document .note,
+.document .code,
+.document .table {
+  margin: 0 0 1em;
+}
+
+.document strong {
+  font-weight: 760;
+}
+
+.document del {
+  color: var(--muted);
+  text-decoration: line-through 2.5px var(--accent);
+}
+
+.document a {
+  color: var(--accent-ink);
+  font-weight: 550;
+  text-decoration: underline 2px color-mix(in oklch, var(--accent), transparent 55%);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 0.2s;
+}
+
+.document a:hover {
+  text-decoration-color: var(--accent);
+}
+
+.document ul,
+.document ol {
+  padding-left: 1.65em;
+}
+
+.document li {
+  margin: 0.28em 0;
+}
+
+.document li > ul,
+.document li > ol {
+  margin: 0.28em 0;
+}
+
+.document ul > li {
+  position: relative;
+  list-style: none;
+}
+
+.document ul > li::before {
+  content: "";
+  position: absolute;
+  left: -1.18em;
+  top: 0.62em;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.document ul ul > li::before {
+  background: none;
+  border: 0.13em solid var(--accent);
+}
+
+.document ol > li::marker {
+  color: var(--accent-ink);
+  font-weight: 780;
+}
+
+.document ul > li.task::before {
+  content: none;
+}
+
+.document .task {
+  display: grid;
+  grid-template-columns: 1.45em minmax(0, 1fr);
+  gap: 0.6em;
+  margin-left: -1.65em;
+}
+
+.document ol > .task {
+  margin-left: 0;
+}
+
+.document .task > input {
+  appearance: none;
+  display: grid;
+  font: inherit;
+  width: 1.4em;
+  height: 1.4em;
+  margin: 0.14em 0 0;
+  border: 0.15em solid color-mix(in oklch, var(--muted), var(--page) 55%);
+  border-radius: 0.46em;
+  background: var(--page);
+}
+
+.document .task > input:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.document .task > input:checked::before {
+  content: "";
+  background: var(--on-accent);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4.4 10.6 3.7 3.7 7.4-8.2'/%3E%3C/svg%3E")
+    center / 100%;
+}
+
+.document .task > input:checked + .task-body {
+  color: var(--muted);
+}
+
+.document blockquote,
+.document .note {
+  padding: 0.95em 1.25em;
+  border-radius: 1.15em;
+  background: var(--accent-tint);
+}
+
+.document blockquote {
+  font-size: 1.06em;
+  font-weight: 520;
+}
+
+.document :is(blockquote, .note, li, .task-body) > :first-child {
+  margin-top: 0;
+}
+
+.document :is(blockquote, .note, li, .task-body) > :last-child {
+  margin-bottom: 0;
+}
+
+.document blockquote blockquote {
+  background: var(--page);
+}
+
+.document .note {
+  --tone: 258;
+  background: oklch(from var(--page) calc(l * 0.955) 0.035 var(--tone));
+}
+
+.document .note-tip {
+  --tone: 155;
+}
+.document .note-important {
+  --tone: 305;
+}
+.document .note-warning {
+  --tone: 80;
+}
+.document .note-caution {
+  --tone: 22;
+}
+
+.document .note-title {
+  margin-bottom: 0.2em;
+  font-weight: 800;
+}
+
+.document .note-title::before {
+  content: "";
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  margin-right: 0.5em;
+  border-radius: 50%;
+  background: oklch(0.68 0.19 var(--tone));
+}
+
+.document code {
+  font:
+    500 0.88em/1.6 "Google Sans Code",
+    ui-monospace,
+    Menlo,
+    monospace;
+  font-variant-ligatures: none;
+}
+
+.document :not(pre) > code {
+  padding: 0.16em 0.42em 0.2em;
+  border-radius: 0.45em;
+  background: var(--code-tint);
+}
+
+.document .code {
+  position: relative;
+  border-radius: 1.15em;
+  background: var(--code-page);
+  color: var(--code-text);
+}
+
+.document pre {
+  margin: 0;
+  padding: 1.1em 1.3em 1.2em;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #5d5192 transparent;
+  tab-size: 2;
+}
+
+.document pre code {
+  font-weight: 420;
+  line-height: 1.72;
+}
+
+.tok-comment {
+  color: #a196d3;
+  font-style: italic;
+}
+.tok-string,
+.tok-inserted {
+  color: #93f0ac;
+}
+.tok-number,
+.tok-constant {
+  color: #ffd166;
+}
+.tok-keyword,
+.tok-tag {
+  color: #ff8cba;
+}
+.tok-type {
+  color: #6ee7d8;
+}
+.tok-function {
+  color: #86ccff;
+}
+.tok-property {
+  color: #cdb9ff;
+}
+.tok-deleted {
+  color: #ff9b8a;
+}
+
+.document .table {
+  overflow-x: auto;
+  border-radius: 1.15em;
+  border: 2px solid var(--hair);
+}
+
+.document table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+
+.document th,
+.document td {
+  padding: 0.62em 1em;
+  text-align: left;
+  vertical-align: top;
+}
+
+.document th {
+  background: var(--accent-tint);
+  font-weight: 750;
+}
+
+.document tbody tr + tr > td {
+  border-top: 2px solid var(--hair);
+}
+
+.document .align-center {
+  text-align: center;
+}
+.document .align-right {
+  text-align: right;
+}
+
+/* Garis `---` jadi tiga butir, seperti ketikannya. */
+.document hr {
+  width: 4.6em;
+  height: 0.62em;
+  margin: 2.2em auto;
+  border: 0;
+  background: radial-gradient(circle closest-side, var(--accent) 94%, transparent) center / 33.33%
+    100%;
+}
+
+.document img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 1.15em;
+  vertical-align: middle;
+}
+
+.document mark {
+  padding: 0.05em 0.25em;
+  border-radius: 0.35em;
+  background: #ffe45c;
+  color: #1d1147;
+}
+
+.document kbd {
+  padding: 0.1em 0.5em 0.16em;
+  border: 2px solid var(--hair);
+  border-bottom-width: 4px;
+  border-radius: 0.5em;
+  background: var(--page);
+  font:
+    600 0.84em/1.4 "Google Sans Flex",
+    system-ui,
+    sans-serif;
+}
+
+.document sub,
+.document sup {
+  font-size: 0.72em;
+  line-height: 0;
+}
+
+@media (max-width: 640px) {
+  .document {
+    font-size: 17px;
+  }
+
+  .document h1 {
+    font-size: 2.2em;
+  }
+}

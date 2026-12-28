@@ -1,0 +1,581 @@
+/* Panel yang muncul di atas halaman: dokumen, unduh, ukuran tabel, dan pesan singkat. */
+
+.panel {
+  width: min(620px, calc(100vw - 32px));
+  max-height: min(760px, calc(100dvh - 32px));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 32px;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.panel[open] {
+  display: flex;
+  flex-direction: column;
+  animation: spring-in 0.55s var(--springy);
+}
+
+.panel::backdrop {
+  background: color-mix(in oklch, var(--ground), transparent 5%);
+  animation: fade-in 0.2s;
+}
+
+@keyframes spring-in {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.9);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 22px 14px 30px;
+}
+
+.panel h2 {
+  margin: 0;
+  font-size: 27px;
+  font-weight: 830;
+  line-height: 1.1;
+  letter-spacing: -0.022em;
+}
+
+.panel h3,
+.panel legend {
+  margin: 0;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.panel .round:hover {
+  background: var(--faint);
+}
+
+.panel-body {
+  padding: 4px 30px 28px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+.starts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.open-file {
+  display: block;
+  margin-bottom: 26px;
+  padding: 11px 16px 12px;
+  border-radius: 18px;
+  background: var(--faint);
+  font-weight: 650;
+  text-align: center;
+  cursor: pointer;
+}
+
+.open-file:hover {
+  background: #dfd9f2;
+}
+
+.open-file:focus-within {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.open-file input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.start {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 8px 16px 15px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--tint);
+  text-align: left;
+  line-height: 1.25;
+  transition: scale 0.5s var(--springy);
+}
+
+.start canvas {
+  margin: 0 0 4px -10px;
+}
+
+.start:hover {
+  scale: 1.035;
+}
+
+.start:active {
+  scale: 0.95;
+}
+
+.start b {
+  font-size: 17px;
+  font-weight: 780;
+}
+
+.start small,
+.doc small {
+  font-size: 13.5px;
+}
+
+.start small {
+  opacity: 0.8;
+}
+
+.docs {
+  display: grid;
+  gap: 2px;
+  margin: 8px -14px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.docs li {
+  display: flex;
+  align-items: center;
+}
+
+.doc {
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: center;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  text-align: left;
+  line-height: 1.3;
+}
+
+.doc:hover {
+  background: var(--faint);
+}
+
+.doc canvas {
+  grid-row: 1 / 3;
+}
+
+.doc b {
+  overflow: hidden;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.doc[aria-current] b {
+  font-weight: 800;
+}
+
+.doc small {
+  color: var(--soft);
+}
+
+/* Unduh */
+
+#panel-unduh {
+  width: min(1060px, calc(100vw - 32px));
+}
+
+.export {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+  gap: 30px;
+  height: 560px;
+  padding: 4px 30px 30px;
+  min-height: 0;
+}
+
+.export form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-height: 0;
+  margin: 0 -6px;
+  padding: 0 6px 6px;
+  overflow: hidden auto;
+}
+
+.panel fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 2px;
+  margin: 8px -4px 0;
+}
+
+.swatch {
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.swatch:hover {
+  background: var(--faint);
+}
+
+.swatch:has(:checked) {
+  background: var(--faint);
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+
+.swatch:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.flavour-name {
+  font-weight: 500;
+  color: var(--soft);
+}
+
+.swatch input,
+.choice input,
+.switch input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.choices {
+  display: grid;
+  grid-auto-flow: column;
+  gap: 4px;
+  margin-top: 10px;
+  padding: 4px;
+  border-radius: 17px;
+  background: var(--faint);
+}
+
+.choice span {
+  display: block;
+  padding: 9px 6px 10px;
+  border-radius: 13px;
+  font-size: 15px;
+  font-weight: 620;
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.choice input:checked + span {
+  background: var(--paper);
+}
+
+.choice input:focus-visible + span,
+.switch input:focus-visible + i {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-weight: 620;
+  cursor: pointer;
+}
+
+.switch + .switch {
+  margin-top: -8px;
+}
+
+.switch i {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 32px;
+  border-radius: 16px;
+  background: #d5cfe9;
+  transition: background-color 0.2s;
+}
+
+.switch i::before {
+  content: "";
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: 24px;
+  border-radius: 12px;
+  background: #fff;
+  transition: translate 0.5s var(--springy);
+}
+
+.switch input:checked + i {
+  background: var(--ink);
+}
+
+.switch input:checked + i::before {
+  translate: 20px;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.actions .main {
+  grid-column: 1 / -1;
+  min-height: 54px;
+  font-size: 17px;
+}
+
+.actions .size {
+  font-weight: 500;
+  font-size: 15px;
+  opacity: 0.72;
+}
+
+.actions .plain {
+  min-height: 42px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--faint);
+  font-size: 14.5px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.actions .plain:hover {
+  background: #dfd9f2;
+}
+
+.peek {
+  position: relative;
+  min-width: 0;
+  border-radius: 22px;
+  background: #fff;
+  outline: 2px solid var(--faint);
+  overflow: hidden;
+}
+
+.peek iframe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border: 0;
+  transform-origin: 0 0;
+}
+
+/* Ukuran tabel */
+
+.picker {
+  position: fixed;
+  z-index: 25;
+  padding: 14px;
+  border-radius: 24px;
+  background: var(--paper);
+  box-shadow: 0 12px 40px rgb(29 17 71 / 0.2);
+  transform-origin: 50% var(--from, top);
+  animation: spring-in 0.5s var(--springy);
+}
+
+.cells {
+  display: grid;
+  grid-template-columns: repeat(5, 34px);
+  gap: 6px;
+  touch-action: none;
+}
+
+.cells button {
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: var(--faint);
+  transition:
+    background-color 0.1s,
+    scale 0.4s var(--springy);
+}
+
+.cells .on {
+  background: var(--table);
+  scale: 1.06;
+}
+
+.picker p {
+  margin: 10px 0 0;
+  font-size: 14px;
+  font-weight: 650;
+  text-align: center;
+}
+
+/* Pesan singkat */
+
+.toasts {
+  position: fixed;
+  z-index: 50;
+  left: 50%;
+  bottom: 26px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+/* Di dalam panel, pesannya di atas supaya tidak menutup tombol. */
+.panel .toasts {
+  top: 14px;
+  bottom: auto;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 20px 14px;
+  border-radius: 20px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  line-height: 1.35;
+  pointer-events: auto;
+  animation: spring-in 0.5s var(--springy);
+}
+
+.toast button {
+  margin: -6px -10px -6px 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 13px;
+  background: rgb(255 255 255 / 0.18);
+  font-weight: 750;
+}
+
+.toast button:hover {
+  background: rgb(255 255 255 / 0.3);
+}
+
+/* Mencetak halaman ini berarti mencetak hasilnya saja. */
+@media print {
+  body,
+  #lembar,
+  #hasil {
+    display: block;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    background: #fff;
+  }
+
+  body > :not(#lembar),
+  #lembar > :not(#hasil),
+  #penunjuk,
+  .grip,
+  .code-tools {
+    display: none !important;
+  }
+
+  #halaman {
+    max-width: none;
+    padding: 0;
+  }
+
+  .document .code pre {
+    white-space: pre-wrap;
+  }
+}
+
+@media (max-width: 819px) {
+  .panel,
+  #panel-unduh {
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - 40px);
+    margin: auto 0 0;
+    border-radius: 30px 30px 0 0;
+  }
+
+  .panel[open] {
+    animation-name: rise;
+  }
+
+  @keyframes rise {
+    from {
+      transform: translateY(60%);
+    }
+  }
+
+  .panel-head {
+    padding: 20px 14px 10px 22px;
+  }
+
+  .panel-body {
+    padding: 4px 22px max(24px, env(safe-area-inset-bottom));
+  }
+
+  .starts {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .start {
+    min-height: 84px;
+  }
+
+  .export {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    height: auto;
+    padding: 4px 22px max(22px, env(safe-area-inset-bottom));
+    overflow: hidden auto;
+  }
+
+  .export form {
+    display: contents;
+  }
+
+  /* Hasilnya dulu, lalu pilihannya; tombol unduh menempel di bawah. */
+  .peek {
+    order: -1;
+    flex: none;
+    height: clamp(150px, 27dvh, 230px);
+  }
+
+  .actions {
+    position: sticky;
+    bottom: calc(-1 * max(22px, env(safe-area-inset-bottom)));
+    z-index: 2;
+    margin: 0 -22px calc(-1 * max(22px, env(safe-area-inset-bottom)));
+    padding: 12px 22px max(16px, env(safe-area-inset-bottom));
+    background: var(--paper);
+  }
+
+  .toasts {
+    bottom: calc(var(--seat) + 54px + env(safe-area-inset-bottom));
+  }
+}

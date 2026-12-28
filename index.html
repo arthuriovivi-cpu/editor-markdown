@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <title>Jeli, editor Markdown</title>
+    <meta
+      name="description"
+      content="Editor Markdown yang tandanya hidup: jeli 3D yang matanya mengikuti ketikanmu. Hasilnya langsung terlihat dan bisa diunduh jadi HTML."
+    />
+    <meta name="theme-color" content="#94dcff" />
+    <meta property="og:title" content="Jeli, editor Markdown yang tandanya hidup" />
+    <meta
+      property="og:description"
+      content="Ketik # atau **, jeli yang punya tanda itu langsung bangun."
+    />
+    <meta
+      property="og:image"
+      content="https://arthuriovivi-cpu.github.io/editor-markdown/docs/bagikan.jpg"
+    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="fonts/google-sans-flex.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/jar.css" />
+    <link rel="stylesheet" href="css/editor.css" />
+    <link rel="stylesheet" href="css/document.css" />
+    <link rel="stylesheet" href="css/preview.css" />
+    <link rel="stylesheet" href="css/panels.css" />
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body>
+    <svg width="0" height="0" class="hidden" aria-hidden="true">
+      <symbol id="ikon-genggam" viewBox="0 0 24 24">
+        <g stroke="none">
+          <circle cx="9" cy="6" r="2" />
+          <circle cx="15" cy="6" r="2" />
+          <circle cx="9" cy="12" r="2" />
+          <circle cx="15" cy="12" r="2" />
+          <circle cx="9" cy="18" r="2" />
+          <circle cx="15" cy="18" r="2" />
+        </g>
+      </symbol>
+      <symbol id="ikon-hapus" viewBox="0 0 24 24">
+        <path
+          d="M4 7h16M9.5 7V4.8c0-.5.4-.8.8-.8h3.4c.4 0 .8.3.8.8V7M6.5 7l.8 11.6c.1.8.7 1.4 1.5 1.4h6.4c.8 0 1.4-.6 1.5-1.4L17.5 7M10.2 11v5M13.8 11v5"
+        />
+      </symbol>
+      <symbol id="ikon-tutup" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></symbol>
+      <symbol id="ikon-dokumen" viewBox="0 0 24 24">
+        <path
+          d="M7 3.5h6.5L19 9v9.5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2zM13 4v5.5h5.5M8.8 13.5h6.4M8.8 16.8h4"
+        />
+      </symbol>
+      <symbol id="ikon-unduh" viewBox="0 0 24 24">
+        <path d="M12 4v11M7 10.5l5 5 5-5M4.5 20h15" />
+      </symbol>
+      <symbol id="ikon-urung" viewBox="0 0 24 24">
+        <path d="M8.5 5L4 9.5 8.5 14M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3" />
+      </symbol>
+      <symbol id="ikon-ulang" viewBox="0 0 24 24">
+        <path d="M15.5 5L20 9.5 15.5 14M19.5 9.5H10a5.5 5.5 0 0 0 0 11h3" />
+      </symbol>
+    </svg>
+
+    <div id="siraman" aria-hidden="true"></div>
+
+    <script>
+      if (location.protocol === "file:") {
+        document.body.insertAdjacentHTML(
+          "beforeend",
+          '<p class="from-folder">Halaman ini perlu dibuka lewat server lokal. Di VS Code, klik kanan <b>index.html</b> lalu pilih <b>Open with Live Server</b>.</p>',
+        );
+      }
+    </script>
+
+    <header id="kepala">
+      <h1 class="logo">
+        <span class="hidden">Jeli, editor Markdown</span>
+      </h1>
+      <button type="button" class="button" id="buka-dokumen" aria-haspopup="dialog">
+        <svg aria-hidden="true"><use href="#ikon-dokumen" /></svg>
+        <span class="doc-name">
+          <span id="judul">Tanpa judul</span>
+          <small id="hitungan"></small>
+        </span>
+      </button>
+      <div class="urung" role="group" aria-label="Riwayat">
+        <button type="button" class="round" id="urungkan" aria-label="Urungkan" title="Urungkan">
+          <svg aria-hidden="true"><use href="#ikon-urung" /></svg>
+        </button>
+        <button type="button" class="round" id="ulangi" aria-label="Ulangi" title="Ulangi">
+          <svg aria-hidden="true"><use href="#ikon-ulang" /></svg>
+        </button>
+      </div>
+      <div id="pindah" role="group" aria-label="Yang ditampilkan" data-view="sumber">
+        <i class="bead"></i>
+        <button type="button" data-view="sumber" aria-pressed="true">Tulis</button>
+        <button type="button" data-view="hasil" aria-pressed="false">Lihat</button>
+      </div>
+      <span class="spacer"></span>
+      <button
+        type="button"
+        class="button main"
+        id="buka-unduh"
+        aria-haspopup="dialog"
+        aria-label="Unduh HTML"
+      >
+        <svg aria-hidden="true"><use href="#ikon-unduh" /></svg>
+        <span>Unduh HTML</span>
+      </button>
+    </header>
+
+    <section id="toples" aria-label="Toples jeli">
+      <div class="row" role="toolbar" aria-label="Tanda Markdown"></div>
+    </section>
+
+    <main id="lembar">
+      <section id="sumber" aria-label="Teks Markdown">
+        <div class="stack">
+          <div class="paint" aria-hidden="true"></div>
+          <textarea
+            id="teks"
+            aria-label="Teks Markdown"
+            placeholder="Tulis sesuatu, atau jatuhkan satu jeli ke sini."
+            spellcheck="false"
+            autocomplete="off"
+            autocapitalize="sentences"
+          ></textarea>
+          <i class="target"></i>
+        </div>
+      </section>
+      <section id="hasil" aria-label="Hasil">
+        <article class="document" id="halaman">
+          <p class="empty">Ketik # lalu spasi, judulmu muncul di sini.</p>
+          <i id="penunjuk"></i>
+        </article>
+      </section>
+      <div
+        id="pembagi"
+        role="separator"
+        tabindex="0"
+        aria-orientation="vertical"
+        aria-label="Lebar kolom teks"
+        aria-valuemin="24"
+        aria-valuemax="76"
+        aria-valuenow="50"
+      ></div>
+    </main>
+
+    <dialog class="panel" id="panel-dokumen" aria-labelledby="nama-dokumen">
+      <div class="panel-head">
+        <h2 id="nama-dokumen">Dokumen</h2>
+        <button type="button" class="round" data-close aria-label="Tutup">
+          <svg aria-hidden="true"><use href="#ikon-tutup" /></svg>
+        </button>
+      </div>
+      <div class="panel-body">
+        <h3>Buat baru</h3>
+        <div class="starts"></div>
+        <label class="open-file">
+          Buka berkas .md
+          <input type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" />
+        </label>
+        <h3>Tersimpan di browser ini</h3>
+        <ul class="docs"></ul>
+      </div>
+    </dialog>
+
+    <dialog class="panel" id="panel-unduh" aria-labelledby="nama-unduh">
+      <div class="panel-head">
+        <h2 id="nama-unduh">Jadikan halaman web</h2>
+        <button type="button" class="round" data-close aria-label="Tutup">
+          <svg aria-hidden="true"><use href="#ikon-tutup" /></svg>
+        </button>
+      </div>
+      <div class="export">
+        <form>
+          <fieldset>
+            <legend>Rasa <span class="flavour-name"></span></legend>
+            <div class="swatches"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Latar</legend>
+            <div class="choices">
+              <label class="choice"
+                ><input type="radio" name="latar" value="terang" checked /><span
+                  >Terang</span
+                ></label
+              >
+              <label class="choice"
+                ><input type="radio" name="latar" value="gelap" /><span>Gelap</span></label
+              >
+              <label class="choice"
+                ><input type="radio" name="latar" value="ikut" /><span>Ikut perangkat</span></label
+              >
+            </div>
+          </fieldset>
+          <label class="switch"
+            >Daftar isi di atas <input type="checkbox" name="isi" /><i></i
+          ></label>
+          <label class="switch"
+            >Sertakan font, supaya tampil sama tanpa internet
+            <input type="checkbox" name="huruf" checked /><i></i
+          ></label>
+          <div class="actions">
+            <button type="button" class="button main" data-do="html">
+              Unduh HTML <span class="size"></span>
+            </button>
+            <button type="button" class="plain" data-do="copy">Salin HTML</button>
+            <button type="button" class="plain" data-do="link">Salin tautan</button>
+            <button type="button" class="plain" data-do="markdown">Unduh .md</button>
+          </div>
+        </form>
+        <div class="peek">
+          <iframe title="Pratinjau halaman jadi" sandbox="" tabindex="-1"></iframe>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

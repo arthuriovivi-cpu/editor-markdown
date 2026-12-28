@@ -1,0 +1,245 @@
+/* Kolom kiri: textarea bening di atas teks yang sama tapi berwarna, plus garis pembagi. */
+
+#sumber {
+  background: var(--paper);
+}
+
+/* Tingginya ditentukan lapisan warna; textarea menutupinya persis. */
+.stack {
+  position: relative;
+  min-height: 100%;
+}
+
+.paint,
+#teks {
+  margin: 0;
+  padding: 18px 34px 40vh 40px;
+  border: 0;
+  font: 400 16px/28px var(--mono);
+  font-variant-ligatures: none;
+  letter-spacing: 0;
+  tab-size: 2;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+/* Huruf berwarna ada di atas textarea, jadi warna pilihan muncul di belakang huruf. */
+.paint {
+  position: relative;
+  z-index: 1;
+  color: #40356b;
+  pointer-events: none;
+}
+
+.line {
+  min-height: 28px;
+}
+
+#teks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  resize: none;
+  overflow: hidden;
+  outline: 0;
+  background: none;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: var(--caret, var(--ink));
+}
+
+#teks::selection {
+  background: var(--ground);
+}
+
+#teks::placeholder {
+  color: #746c98;
+  -webkit-text-fill-color: #746c98;
+}
+
+.mark {
+  font-weight: 700;
+}
+
+.in-heading {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.in-bold {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.in-italic {
+  font-style: italic;
+}
+
+.in-strike {
+  color: #6f6792;
+  text-decoration: line-through;
+}
+
+.in-url,
+.in-lang {
+  color: #6f6792;
+}
+
+.in-link {
+  color: var(--ink);
+}
+
+.mark-heading {
+  color: var(--heading-ink);
+}
+.mark-bold {
+  color: var(--bold-ink);
+}
+.mark-italic {
+  color: var(--italic-ink);
+}
+.mark-strike {
+  color: var(--strike-ink);
+}
+.mark-code {
+  color: var(--code-ink);
+}
+.mark-quote {
+  color: var(--quote-ink);
+}
+.mark-list {
+  color: var(--list-ink);
+}
+.mark-ordered {
+  color: var(--ordered-ink);
+}
+.mark-task {
+  color: var(--task-ink);
+}
+.mark-link {
+  color: var(--link-ink);
+}
+.mark-image {
+  color: var(--image-ink);
+}
+.mark-table {
+  color: var(--table-ink);
+}
+.mark-rule {
+  color: var(--rule-ink);
+}
+
+.paint .tok-comment {
+  color: #776f9a;
+}
+.paint .tok-string,
+.paint .tok-inserted {
+  color: #08763c;
+}
+.paint .tok-number,
+.paint .tok-constant {
+  color: #a34b00;
+}
+.paint .tok-keyword,
+.paint .tok-tag {
+  color: #c2136b;
+}
+.paint .tok-type {
+  color: #00748a;
+}
+.paint .tok-function,
+.paint .tok-property {
+  color: #2153d6;
+}
+.paint .tok-deleted {
+  color: #c62a1c;
+}
+
+/* Baris yang akan kena jeli. */
+.target {
+  position: absolute;
+  z-index: 0;
+  left: 26px;
+  right: 20px;
+  border-radius: 14px;
+  background: var(--flavour);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    top 0.35s var(--springy),
+    height 0.35s var(--springy),
+    opacity 0.15s;
+}
+
+.target.shown {
+  opacity: 0.28;
+}
+
+/* Garis pembagi */
+
+#pembagi {
+  position: absolute;
+  z-index: 5;
+  top: 52px;
+  bottom: 0;
+  left: var(--split, 50%);
+  width: 34px;
+  margin-left: -17px;
+  cursor: ew-resize;
+  touch-action: none;
+  outline: 0;
+}
+
+#pembagi svg {
+  position: absolute;
+  inset: 0 -60px;
+  width: calc(100% + 120px);
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+#pembagi path {
+  fill: var(--band, var(--faint));
+  transition: fill 0.3s;
+}
+
+#pembagi canvas {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+#pembagi:focus-visible canvas {
+  outline: 3px solid var(--ink);
+  outline-offset: -8px;
+  border-radius: 20px;
+}
+
+@media (max-width: 819px) {
+  .paint,
+  #teks {
+    padding: 20px 34px 45vh 20px;
+  }
+
+  .target {
+    left: 10px;
+    right: 10px;
+  }
+
+  #pembagi {
+    top: 0;
+    left: 0;
+    translate: var(--edge-x, 0) 0;
+    width: 44px;
+    margin-left: -22px;
+  }
+
+  #pembagi path {
+    fill: var(--ground);
+  }
+}

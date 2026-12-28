@@ -1,0 +1,11 @@
+{
+  "name": "editor-markdown",
+  "version": "1.0.0",
+  "description": "Jeli: editor Markdown yang tandanya hidup, dengan preview langsung, sorot kode, dan ekspor HTML.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "npx serve .",
+    "test": "node --test \"test/*.test.js\""
+  }
+}
